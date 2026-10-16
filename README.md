@@ -100,7 +100,9 @@ tool. Briefly:
   binds it. The component tree carries no bindings itself — they are joined in by component GUID.
 
 The full reverse-engineered file structure, including several traps that are easy to get wrong, is
-in **[docs/er-xml-schema.md](docs/er-xml-schema.md)**. Worth reading before changing the parser.
+in **[docs/er-xml-schema.md](docs/er-xml-schema.md)**. The parser itself comes from the
+[D365KnowledgeBase.ERParser](https://www.nuget.org/packages/D365KnowledgeBase.ERParser) package,
+shared with [SOG_D365ERDiffTool](../SOG_D365ERDiffTool), which ships the same document under `docs/`.
 
 ---
 
@@ -110,8 +112,6 @@ in **[docs/er-xml-schema.md](docs/er-xml-schema.md)**. Worth reading before chan
 D365ERAnalyzer.sln
 docs/er-xml-schema.md          the XML format, reverse-engineered from real exports
 src/D365ERAnalyzer/
-  Model/                       domain types: descriptors, mappings, bindings, format components
-  Parsing/                     XML readers, expression path extraction, the model search index
   ViewModels/                  panes, tree sections, rows, markers
   ViewModels/Panes/            one view model per configuration type
   Views/                       the window, a pane, a tree section
@@ -120,13 +120,17 @@ src/D365ERAnalyzer/
   Themes/Shell.xaml            only what Dark.xaml does not cover
 ```
 
-Roughly 3 900 lines of C# and 1 000 of XAML. WPF on `net8.0-windows`, MVVM, no third-party
-dependencies.
+Roughly 3 700 lines of C# and 1 100 of XAML. WPF on `net8.0-windows`, MVVM. One package:
+[D365KnowledgeBase.ERParser](https://www.nuget.org/packages/D365KnowledgeBase.ERParser) — the domain
+types, the XML readers, expression path extraction and the model search index.
 
 No sample configurations are committed: real exports carry customer data. Point the tool at your
 own exports, one data model, one model mapping and one format per folder.
 
 ### Notes for anyone changing the parser
+
+The first two apply to the parser in the `D365KnowledgeBase.ERParser` package, and to any code here
+that follows a path through what it returns.
 
 - **Resolve from the AST, never from `@ExpressionAsString`.** Every formula is stored twice, and the
   two can disagree — there is a binding in the samples whose display string names `$Amount` while

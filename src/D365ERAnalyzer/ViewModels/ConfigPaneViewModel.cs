@@ -1,8 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
-using D365ERAnalyzer.Model;
-using D365ERAnalyzer.Parsing;
+using D365KnowledgeBase.ERParser;
 using Microsoft.Win32;
 
 namespace D365ERAnalyzer.ViewModels;

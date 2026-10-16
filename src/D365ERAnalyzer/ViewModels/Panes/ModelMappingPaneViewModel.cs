@@ -1,4 +1,4 @@
-using D365ERAnalyzer.Model;
+using D365KnowledgeBase.ERParser;
 
 namespace D365ERAnalyzer.ViewModels.Panes;
 
