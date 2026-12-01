@@ -1,9 +1,9 @@
 # D365 Electronic Reporting — exported configuration XML schema
 
-Reverse-engineered from four configuration sets — a sales invoice (UBL XML), a purchase order
-(Excel), a payment (ISO 20022, XML and Excel together) and a fixed asset movement. Thirteen files
-in all, covering derived and base configurations, export and import mappings, and configurations
-that carry mapping lines inside a format or a model.
+Reverse-engineered from five configuration sets — a sales invoice (UBL XML), a purchase order
+(Excel), a payment (ISO 20022, XML and Excel together), a fixed asset movement and an e-reporting
+declaration (XML). Sixteen files in all, covering derived and base configurations, export and import
+mappings, and configurations that carry mapping lines inside a format or a model.
 
 The measurements below come from the sales invoice set unless stated otherwise:
 
@@ -324,7 +324,7 @@ one of them.
 | `EREmptyContainerDataSourceHandler` | — | Empty grouping container |
 | `ERModelExpressionItem` | `ExpressionAsString`, `SyntaxVersion` | Calculated field |
 | `ERModelGroupByFunction` | `ListToGroup`, `SourceListIsAlreadySorted` | Group-by datasource |
-| `ERJoinedList` / `ERListJoinDatasource` | `Name`, `Path` | Joined list |
+| `ERListJoinDatasource` | `ExecutionTarget` | Joined list — what it joins is in nested `ERJoinedList` elements, see §8 |
 | `ERExportFormatDatasource` | `FormatGUID` | **The format itself** — see below |
 | `ERDataCollectionDatasource` | `CollectDuplicates`, `ItemType` | Collected values |
 
@@ -427,6 +427,10 @@ AST of `ERExpression*` elements (machine-readable). Model paths appear as litera
 | `ParentPath` | `ERModelItemDefinition` | `Invoice/InvoiceBase` |
 | `RelativePath` | `ERExpressionGenericRelativeItemValue` | `$PostalAddress/$Country/ISOcode` |
 | `ListToGroup` | `ERModelGroupByFunction` | `Invoice/LineItem` |
+| `Path` | `ERJoinedList` **only** | `Invoice/$Lines` |
+
+`@Path` must be matched together with its element: it also sits on table sources and on
+`ERPathToCache`, where it is not something the data source reads.
 
 Path extraction is therefore an **attribute sweep over the AST**, not parsing. This removes the
 expression-tokenizer milestone from the plan entirely.
@@ -673,6 +677,30 @@ $FirstPO/OrderLine/$LineSum_GroupBy/aggregated/TotalAmount
 occurs — is addressed by the last segment of its `@FieldPath`. Index aggregations under that
 address or nothing will ever be found to read them.
 
+### The lists of a join are read by alias
+
+An `ERListJoinDatasource` has no attribute saying what it joins. The lists are nested elements:
+
+```xml
+<ERListJoinDatasource>
+  <Items><ERJoinedLists><Contents.>
+    <ERJoinedList Name="$EcoResProductCategory" Path="…/$EcoResProductCategory" />
+    <ERJoinedList Name="$EcoResCategory"        Path="…/$EcoResProductCategory/$EcoResCategory_Level4" />
+  </Contents.></ERJoinedLists></Items>
+</ERListJoinDatasource>
+```
+
+- **`@Path` is what is read, `@Name` is the alias it is read under.** They are independent: above,
+  `$EcoResCategory` stands for a list named `$EcoResCategory_Level4`. Never derive one from the other.
+- **Everything downstream goes through the alias** — `<join>/<alias>/<field>`. The e-reporting mapping
+  holds 327 such paths, in formulas and in group-by fields. A path continuing past the alias resolves
+  through that alias' `@Path`, not through the join.
+- **Data sources are declared under aliases.** 139 in the e-reporting mapping have a `@ParentPath` that
+  starts with one. The alias has no `ERModelItemDefinition` of its own, so unless it is turned into a
+  node first, its place is taken by a synthesised ancestor and it reads as a model path, which it is not.
+- **Order is meaning.** The join starts from the first list, and each following one is joined to its
+  parent; the join condition is in the `FILTER` of the joined list. Do not sort them.
+
 ### A data source can be the format itself
 
 `ERExportFormatDatasource` names a format by GUID, and paths beneath it walk **format component
@@ -802,6 +830,9 @@ worth writing down.
     taken to be (§1).
 18. **Group-by aggregations are not addressed by the field they aggregate** but by
     `<group-by>/aggregated/<name>` (§8). Indexing them by field path leaves them unreachable.
+19. **A join's lists are nested, aliased and have children.** Reading attributes off
+    `ERListJoinDatasource` finds nothing to show or follow, and leaving the aliases out of the tree
+    turns the ones with children into model paths (§8).
 
 ## 11. Open questions
 
@@ -813,6 +844,11 @@ worth writing down.
 5. **`ERModelMapping/@Format` and `@TableName`** — present but unexamined; relevant to display?
 6. **`@SelectionField=2`** — read as *min*. Still exactly one occurrence across all three sets, and
    still unnamed, so still uncorroborated.
+7. **`ERJoinedList/@Type`** — absent or `1`. ER has inner and outer joins, and all 7 occurrences of
+   `1` are on a lookup of an optional value, where an inner join would drop the rows without one.
+   That suggests `1` is outer, but nothing in the files confirms it, so it is not decoded.
+8. **`@ExecutionTarget`** — on joins (`1`) and group-bys (`2`), and often absent. Presumably where
+   the operation runs, in a query or in memory; the values are not decoded.
 
 *Resolved: `@Type=9` (enum field vs enum value); the `@PropertyName` set; label resolution, which an
 earlier revision of this document wrongly called impossible offline.*

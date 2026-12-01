@@ -32,8 +32,9 @@ colour's dot:
 - **bright** — the selected row reads this one
 - **darkened** — this row reads the selected row
 
-Grouped fields and aggregations take part like any other row, addressed the way formulas actually
-reference them. Dots from different trees accumulate, so a row referenced from two directions
+Grouped fields, aggregations and the lists of a join take part like any other row, addressed the way
+formulas actually reference them. A join names its lists on its own row, and each one is a row under
+it showing the path it stands for. Dots from different trees accumulate, so a row referenced from two directions
 carries two dots. Each tree has ▲ ▼ to walk its dotted rows (scroll only — the selection stays put,
 so the dot set does not shift under you), ◎ to return to the selection, and 👁 to hide everything
 except dotted rows and their context.
@@ -58,8 +59,9 @@ enable condition — read-only but selectable, with the formula's real line brea
 value is what a format component emits when nothing is bound to it, such as an XML namespace.
 
 **Rows sorted** with `$` and `#` names first, then alphabetically, so the hand-written calculated
-fields sit together at the top of each level. The format component tree is the exception and keeps
-document order, because that order *is* the output.
+fields sit together at the top of each level. There are two exceptions: the format component tree
+keeps document order, because that order *is* the output, and the lists of a join come first, in
+join order.
 
 **Font multiplier** in the toolbar, applied to the whole window. Defaults to 1.2.
 
@@ -231,6 +233,9 @@ addresses everything through calculated fields, and without this its trace menu 
 which is usually what a reader is looking for. The format component tree keeps document order
 instead: the sequence of components *is* the emitted document, and sorting it would describe a
 file the format never produces.
+
+The lists of a join also keep their order, ahead of any fields declared on the join: the join starts
+from the first list and each following one is joined to its parent.
 
 ### Read-only, and resolved from the AST
 

@@ -143,7 +143,12 @@ public sealed class ModelMappingPaneViewModel : ConfigPaneViewModel
             foreach (var child in GroupByNodes(groupBy, source.FullPath, index))
                 node.Children.Add(child);
 
-        foreach (var child in TreeSort.Sorted(source.Children, c => c.Name))
+        // The lists of a join stay in join order, ahead of the fields declared on it: the first one
+        // is what the others are joined to, so sorting them would misstate the join.
+        foreach (var child in source.Children.Where(c => c.IsJoinedItem))
+            node.Children.Add(DatasourceNode(child, index, labels));
+
+        foreach (var child in TreeSort.Sorted(source.Children.Where(c => !c.IsJoinedItem), c => c.Name))
             node.Children.Add(DatasourceNode(child, index, labels));
 
         return node;
