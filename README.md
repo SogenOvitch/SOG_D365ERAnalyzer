@@ -34,8 +34,9 @@ colour's dot:
 
 Grouped fields, aggregations and the lists of a join take part like any other row, addressed the way
 formulas actually reference them. A join names its lists on its own row, and each one is a row under
-it showing the path it stands for. Dots from different trees accumulate, so a row referenced from two directions
-carries two dots. Each tree has ▲ ▼ to walk its dotted rows (scroll only — the selection stays put,
+it showing the path it stands for and whether it is an inner or outer join; the first list is what
+the others are joined to, so it has no type. Dots from different trees accumulate, so a row
+referenced from two directions carries two dots. Each tree has ▲ ▼ to walk its dotted rows (scroll only — the selection stays put,
 so the dot set does not shift under you), ◎ to return to the selection, and 👁 to hide everything
 except dotted rows and their context.
 

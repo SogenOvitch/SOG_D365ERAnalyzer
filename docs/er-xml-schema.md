@@ -700,6 +700,10 @@ An `ERListJoinDatasource` has no attribute saying what it joins. The lists are n
   node first, its place is taken by a synthesised ancestor and it reads as a model path, which it is not.
 - **Order is meaning.** The join starts from the first list, and each following one is joined to its
   parent; the join condition is in the `FILTER` of the joined list. Do not sort them.
+- **`@Type` is how a list is joined to its parent.** `1` is an outer join, confirmed in the designer.
+  Absent is an inner join, by elimination: ER offers only these two. **The first list has no type**,
+  and the designer leaves it blank, but its `@Type` is absent as well. Read the type with the position,
+  or every first list shows as an inner join.
 
 ### A data source can be the format itself
 
@@ -833,6 +837,8 @@ worth writing down.
 19. **A join's lists are nested, aliased and have children.** Reading attributes off
     `ERListJoinDatasource` finds nothing to show or follow, and leaving the aliases out of the tree
     turns the ones with children into model paths (§8).
+20. **An absent `ERJoinedList/@Type` has two meanings**: no join type on the first list of a join, an
+    inner join on the others (§8).
 
 ## 11. Open questions
 
@@ -844,11 +850,9 @@ worth writing down.
 5. **`ERModelMapping/@Format` and `@TableName`** — present but unexamined; relevant to display?
 6. **`@SelectionField=2`** — read as *min*. Still exactly one occurrence across all three sets, and
    still unnamed, so still uncorroborated.
-7. **`ERJoinedList/@Type`** — absent or `1`. ER has inner and outer joins, and all 7 occurrences of
-   `1` are on a lookup of an optional value, where an inner join would drop the rows without one.
-   That suggests `1` is outer, but nothing in the files confirms it, so it is not decoded.
-8. **`@ExecutionTarget`** — on joins (`1`) and group-bys (`2`), and often absent. Presumably where
+7. **`@ExecutionTarget`** — on joins (`1`) and group-bys (`2`), and often absent. Presumably where
    the operation runs, in a query or in memory; the values are not decoded.
 
-*Resolved: `@Type=9` (enum field vs enum value); the `@PropertyName` set; label resolution, which an
-earlier revision of this document wrongly called impossible offline.*
+*Resolved: `@Type=9` (enum field vs enum value); the `@PropertyName` set; `ERJoinedList/@Type` (inner
+and outer joins); label resolution, which an earlier revision of this document wrongly called
+impossible offline.*
