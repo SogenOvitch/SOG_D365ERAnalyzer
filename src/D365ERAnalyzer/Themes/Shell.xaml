@@ -1,7 +1,7 @@
 <!--
-    Additions on top of Dark.xaml, which is used verbatim. Everything here is either a control
-    Dark.xaml does not style (GridSplitter, ToolTip-free pills) or a template it cannot express
-    with simple setters: the TreeViewItem expander glyph and selection chrome.
+    Additions on top of Dark.xaml, which is used verbatim. Everything here is either specific to
+    this app (its brushes, the splitter orientations) or replaces a Dark.xaml style that has to
+    differ here: GridSplitter, the menus, and the TreeViewItem expander glyph and selection chrome.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -60,8 +60,8 @@
     </Style>
 
     <!-- ===== ContextMenu / MenuItem =====
-         Dark.xaml does not cover menus, so without these the popup keeps the Windows light
-         chrome behind light-on-white text. -->
+         Dark.xaml styles menus too, but its submenus do not scroll, and a trace submenu can be
+         longer than the screen. -->
     <Style TargetType="{x:Type ContextMenu}">
         <Setter Property="Background" Value="{StaticResource PanelBrush}" />
         <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
@@ -168,8 +168,20 @@
     </Style>
 
     <!-- ===== TreeViewItem =====
-         BasedOn the implicit style from Dark.xaml so its foreground/padding still apply. -->
-    <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+         BasedOn the implicit style from Dark.xaml so its foreground/padding still apply. It needs a
+         key of its own: once compiled, an implicit style based on its own type key finds itself
+         and ends up with no parent, without any error. -->
+    <Style x:Key="TreeRow" TargetType="{x:Type TreeViewItem}"
+           BasedOn="{StaticResource {x:Type TreeViewItem}}">
+        <!-- Dark.xaml sets a VirtualizingStackPanel, but these trees are not virtualised on
+             purpose: see the README. -->
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">

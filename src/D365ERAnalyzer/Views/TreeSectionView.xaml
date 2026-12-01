@@ -138,7 +138,7 @@
 
         <!-- Lets the view model drive expansion and selection. -->
         <Style x:Key="NodeContainerStyle" TargetType="{x:Type TreeViewItem}"
-               BasedOn="{StaticResource {x:Type TreeViewItem}}">
+               BasedOn="{StaticResource TreeRow}">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
             <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVis}}" />

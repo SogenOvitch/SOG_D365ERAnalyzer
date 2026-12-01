@@ -120,7 +120,7 @@ src/D365ERAnalyzer/
   Views/                       the window, a pane, a tree section
   Converters/                  small value converters
   Themes/Dark.xaml             the shared dark theme, used verbatim
-  Themes/Shell.xaml            only what Dark.xaml does not cover
+  Themes/Shell.xaml            only what Dark.xaml does not cover, or must differ here
 ```
 
 Roughly 3 700 lines of C# and 1 100 of XAML. WPF on `net8.0-windows`, MVVM. One package:
@@ -189,7 +189,8 @@ names; string constants take double quotes.
 `ScrollViewer.CanContentScroll="False"`, so the viewer measures the whole expanded content instead
 of estimating it. Virtualisation estimates the extent from the rows it has realised so far, which
 made the scrollbar resize while scrolling, made scroll-to-row land short, and let recycled
-containers carry a stale selection.
+containers carry a stale selection. `Dark.xaml` gives tree rows a `VirtualizingStackPanel`, so the
+row style in `Shell.xaml` sets a plain `StackPanel` back.
 
 The cost is a real container per expanded row, which is why **"expand all" stops at 6 000 nodes**.
 That covers every tree in practice — the largest model root expands to 5 151 rows — while stopping
@@ -246,9 +247,11 @@ what actually runs. See `docs/er-xml-schema.md` §5 and §10.
 
 ### The theme file is used verbatim
 
-`Themes/Dark.xaml` is dropped in unchanged so it stays shareable with other tools.
-`Themes/Shell.xaml` holds only what it does not cover — menus, splitters, and the templates the
-tree and the filter toggle need in order to keep their state visible on hover.
+`Themes/Dark.xaml` is dropped in unchanged so it stays shareable with other tools. To update it,
+replace the file with the current master rather than editing it here. `Themes/Shell.xaml` is loaded
+after it and holds only what it does not cover, or what has to differ here: splitters that stand
+out, submenus that scroll, and the templates the tree and the filter toggle need in order to keep
+their state visible on hover.
 
 ---
 

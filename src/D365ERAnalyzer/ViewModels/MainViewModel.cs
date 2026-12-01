@@ -35,6 +35,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _exactMatch;
     private bool _searchFailed;
     private string _status = "Open a folder containing exported ER configurations, or load each pane individually.";
+    private string? _searchStatus;
 
     public MainViewModel()
     {
@@ -164,10 +165,24 @@ public sealed class MainViewModel : ObservableObject
         private set => Set(ref _searchFailed, value);
     }
 
+    /// <summary>
+    /// The last message, or the search result if that is more recent. The result is kept apart so
+    /// that clearing the search brings the message back instead of leaving a stale result.
+    /// </summary>
     public string Status
     {
-        get => _status;
-        private set => Set(ref _status, value);
+        get => _searchStatus ?? _status;
+        private set
+        {
+            _status = value;
+            SetSearchStatus(null);
+        }
+    }
+
+    private void SetSearchStatus(string? result)
+    {
+        _searchStatus = result;
+        OnPropertyChanged(nameof(Status));
     }
 
     // ------------------------------------------------------------------ loading
@@ -692,6 +707,7 @@ public sealed class MainViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(SearchText))
         {
             SearchFailed = false;
+            SetSearchStatus(null);
             return;
         }
 
@@ -700,8 +716,8 @@ public sealed class MainViewModel : ObservableObject
 
         var note = ModelPane.SearchNote is null ? "" : $"  ({ModelPane.SearchNote})";
 
-        Status = total == 0
+        SetSearchStatus(total == 0
             ? $"No match for “{SearchText}”{(ExactMatch ? " (exact)" : "")}."
-            : $"{total} match(es) — model {model}, mapping {mapping}, format {format}.{note}";
+            : $"{total} match(es) — model {model}, mapping {mapping}, format {format}.{note}");
     }
 }
