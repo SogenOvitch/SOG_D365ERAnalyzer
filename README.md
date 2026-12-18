@@ -87,6 +87,12 @@ automatically. Panes can also be loaded one at a time with **Open…**.
 The **Font** box next to it multiplies the font size of the whole window; 1 is the WPF default and
 the app starts at 1.2.
 
+The window opens where it was closed, at the same size, maximized or not (kept in
+`%APPDATA%\D365ERAnalyzer\settings.json`; a monitor that is gone opens it centred).
+
+`.\publish.ps1` builds `publish\single\D365ERAnalyzer.exe`: one self-contained file (win-x64) that runs without .NET
+installed, plus the same as a zipped folder for machines that block programs unpacking to `%TEMP%`.
+
 ---
 
 ## How to read an ER configuration
@@ -119,13 +125,15 @@ src/D365ERAnalyzer/
   ViewModels/Panes/            one view model per configuration type
   Views/                       the window, a pane, a tree section
   Converters/                  small value converters
-  Themes/Dark.xaml             the shared dark theme, used verbatim
-  Themes/Shell.xaml            only what Dark.xaml does not cover, or must differ here
+  Services/AppSettings.cs      settings.json (window placement) through WpfKit
+  Themes/Shell.xaml            only what WpfKit's Dark.xaml does not cover, or must differ here
 ```
 
-Roughly 3 700 lines of C# and 1 100 of XAML. WPF on `net8.0-windows`, MVVM. One package:
+Roughly 3 700 lines of C# and 1 100 of XAML. WPF on `net8.0-windows`, MVVM. Two packages:
 [D365KnowledgeBase.ERParser](https://www.nuget.org/packages/D365KnowledgeBase.ERParser) — the domain
-types, the XML readers, expression path extraction and the model search index.
+types, the XML readers, expression path extraction and the model search index — and
+[WpfKit](https://www.nuget.org/packages/WpfKit), the dark theme and window placement shared with the
+author's other WPF tools.
 
 No sample configurations are committed: real exports carry customer data. Point the tool at your
 own exports, one data model, one model mapping and one format per folder.
@@ -245,11 +253,12 @@ Nothing is ever written back to a configuration. Every value shown is resolved f
 expression tree, never by parsing the human-readable formula: the two can disagree, and the AST is
 what actually runs. See `docs/er-xml-schema.md` §5 and §10.
 
-### The theme file is used verbatim
+### The theme is shared, not copied
 
-`Themes/Dark.xaml` is dropped in unchanged so it stays shareable with other tools. To update it,
-replace the file with the current master rather than editing it here. `Themes/Shell.xaml` is loaded
-after it and holds only what it does not cover, or what has to differ here: splitters that stand
+The dark theme comes from the [WpfKit](https://www.nuget.org/packages/WpfKit) package
+(`/WpfKit;component/Themes/Dark.xaml`), shared with the author's other WPF tools: a fix to a standard
+control goes there, not here. `Themes/Shell.xaml` is loaded after it and holds only what it does not
+cover, or what has to differ here: splitters that stand
 out, submenus that scroll, and the templates the tree and the filter toggle need in order to keep
 their state visible on hover.
 

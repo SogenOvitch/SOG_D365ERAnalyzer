@@ -1,5 +1,5 @@
 <!--
-    Additions on top of Dark.xaml, which is used verbatim. Everything here is either specific to
+    Additions on top of WpfKit's Dark.xaml (shared by the author's WPF tools). Everything here is either specific to
     this app (its brushes, the splitter orientations) or replaces a Dark.xaml style that has to
     differ here: GridSplitter, the menus, and the TreeViewItem expander glyph and selection chrome.
 -->
@@ -13,7 +13,7 @@
         "Cannot find resource named ...".
     -->
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Dark.xaml" />
+        <ResourceDictionary Source="/WpfKit;component/Themes/Dark.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <SolidColorBrush x:Key="MatchBrush"       Color="#FF6B5300" />

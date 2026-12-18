@@ -5,8 +5,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- Dark.xaml is used verbatim; Shell.xaml only adds what it does not cover. -->
-                <ResourceDictionary Source="Themes/Dark.xaml" />
+                <!-- WpfKit's dark theme, shared by the author's WPF tools; Shell.xaml only adds what it does not cover. -->
+                <ResourceDictionary Source="/WpfKit;component/Themes/Dark.xaml" />
                 <ResourceDictionary Source="Themes/Shell.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
