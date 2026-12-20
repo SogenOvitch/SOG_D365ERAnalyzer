@@ -14,7 +14,7 @@
   <ItemGroup>
     <PackageReference Include="D365KnowledgeBase.ERParser" Version="1.2.0" />
     <!-- Dark theme, settings file and window placement shared by the author's WPF tools. -->
-    <PackageReference Include="WpfKit" Version="1.0.0" />
+    <PackageReference Include="WpfKit" Version="1.1.1" />
   </ItemGroup>
 
 </Project>
