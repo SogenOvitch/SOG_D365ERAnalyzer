@@ -111,7 +111,7 @@ tool. Briefly:
 The full reverse-engineered file structure, including several traps that are easy to get wrong, is
 in **[docs/er-xml-schema.md](docs/er-xml-schema.md)**. The parser itself comes from the
 [D365KnowledgeBase.ERParser](https://www.nuget.org/packages/D365KnowledgeBase.ERParser) package,
-shared with [SOG_D365ERDiffTool](../SOG_D365ERDiffTool), which ships the same document under `docs/`.
+shared with [SOG_D365ERDiffTool](https://github.com/SogenOvitch/SOG_D365ERDiffTool).
 
 ---
 
@@ -129,7 +129,7 @@ src/D365ERAnalyzer/
   Themes/Shell.xaml            only what WpfKit's Dark.xaml does not cover, or must differ here
 ```
 
-Roughly 3 700 lines of C# and 1 100 of XAML. WPF on `net8.0-windows`, MVVM. Two packages:
+WPF on `net8.0-windows`, MVVM. Two packages:
 [D365KnowledgeBase.ERParser](https://www.nuget.org/packages/D365KnowledgeBase.ERParser) — the domain
 types, the XML readers, expression path extraction and the model search index — and
 [WpfKit](https://www.nuget.org/packages/WpfKit), the dark theme and window placement shared with the
