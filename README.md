@@ -84,6 +84,12 @@ automatically. Panes can also be loaded one at a time with **Open…**.
 > A folder holding several files of one type loads them all in turn and the last one wins. Point it
 > at a folder holding one data model, one model mapping and one format.
 
+Paths on the command line open at start, each in the pane of its type:
+
+```bash
+D365ERAnalyzer.exe "model.xml" "mapping.xml" "format.xml"
+```
+
 The **Font** box next to it multiplies the font size of the whole window; 1 is the WPF default and
 the app starts at 1.2.
 

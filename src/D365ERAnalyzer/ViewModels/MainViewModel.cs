@@ -208,6 +208,14 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
+        LoadFiles(files, folder);
+    }
+
+    /// <summary>Loads each file into the pane matching its configuration type; the last one of a type wins.</summary>
+    /// <param name="files">The files.</param>
+    /// <param name="origin">Where they come from, for the status bar.</param>
+    public void LoadFiles(IReadOnlyList<string> files, string origin)
+    {
         int loaded = 0, skipped = 0;
         foreach (var file in files)
         {
@@ -233,8 +241,8 @@ public sealed class MainViewModel : ObservableObject
         var note = AutoSelectMappingLine();
 
         Status = skipped == 0
-            ? $"Loaded {loaded} configuration(s) from {folder}.{note}"
-            : $"Loaded {loaded} configuration(s) from {folder}; skipped {skipped} unrecognised file(s).{note}";
+            ? $"Loaded {loaded} configuration(s) from {origin}.{note}"
+            : $"Loaded {loaded} configuration(s) from {origin}; skipped {skipped} unrecognised file(s).{note}";
 
         RunSearch();
     }
