@@ -90,8 +90,19 @@ the parser skips it and re-parents its children.
 - `ERSolutionVersion/@Number` — this config's version (13, 7, 23 in the samples).
 - `@PublicVersionNumber` — full lineage chain: `322.395.13` reads as base 322 → 395 → this 13.
   This is the string to show in the root tree node.
-- `@VersionStatus` — **[UNVERIFIED]**; `1` and `2` both occur across the sets, so it is a real
-  enum rather than a constant. Draft / Completed / Shared / Discarded is the likely family.
+- `@VersionStatus` — `ERSolutionVersionStatus`: `0` Draft, `1` Completed, `2` Shared, `3` Discontinued. An export holds `1` or `2`:
+  D365 exports no other.
+
+### Prerequisites
+
+What D365 checks before an import, as a tree: groups hold components and other groups.
+
+- `ERPrerequisiteGroup/@Type` — absent (`0`) all of, `1` one of. A "one of" group fails when every member does.
+- `ERPrerequisiteComponent/@Type` — absent (`0`) application version, `1` application suite, `2` KB article, `3` assembly,
+  `4` another configuration, with its GUID in `@Id`.
+- `@Version` — a minimum, compared for a configuration with the number of its latest completed or shared version; or a range,
+  `[5,7)`. `ERSolution/@Base` is an exact version instead.
+- `@IsImplementation` — the model a mapping implements.
 
 ### Derived configurations
 
